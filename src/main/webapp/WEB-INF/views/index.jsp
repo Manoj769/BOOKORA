@@ -90,6 +90,17 @@
                 Genres
             </a>
 
+<c:if test="${not empty sessionScope.loggedInUser}">
+
+    <a href="${pageContext.request.contextPath}/profile"
+       class="wishlist-pill glass-button magnetic">
+
+        👤 Profile
+
+    </a>
+
+</c:if>
+
             <a href="${pageContext.request.contextPath}/recommendations"
                class="nav-link">
                 Recommendations
@@ -122,6 +133,21 @@
                         </span>
 
                     </a>
+
+<a href="${pageContext.request.contextPath}/cart"
+   class="wishlist-pill glass-button magnetic">
+
+    <span>🛒</span>
+
+    <span>
+        Cart
+    </span>
+
+    <span class="wishlist-count">
+        ${cartCount}
+    </span>
+
+</a>
 
                     <div class="user-chip glass-reactive">
 
@@ -601,6 +627,19 @@
 
 </a>
 
+<form action="${pageContext.request.contextPath}/cart/add/${book.id}"
+      method="post">
+
+    <button type="submit"
+            class="read-now-btn"
+            style="margin-top:10px;background:#16a34a;">
+
+        🛒 ADD TO CART
+
+    </button>
+
+</form>
+
                     </div>
 
                 </article>
@@ -679,6 +718,73 @@
 
     <section class="section-shell how-section"
              id="about">
+
+<section class="section-shell">
+
+    <div class="section-heading reveal-item">
+
+        <div>
+
+            <span class="section-kicker">
+                COMMUNITY
+            </span>
+
+            <h2>
+                Recent Reader Reviews
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div class="book-grid">
+
+        <c:forEach var="review"
+                   items="${recentReviews}">
+
+            <article class="book-card liquid-card glass-reactive reveal-item">
+
+                <div class="book-card-content">
+
+                    <h3>
+                        ${review.userName}
+                    </h3>
+
+                    <div class="review-stars-display">
+
+                        <c:forEach begin="1" end="5" var="i">
+
+                            <span class="${i<=review.rating?'active':''}">
+                                ★
+                            </span>
+
+                        </c:forEach>
+
+                    </div>
+
+                    <p>
+
+                        <c:out value="${review.review}"/>
+
+                    </p>
+
+                    <small>
+
+                        Book ID :
+                        ${review.bookId}
+
+                    </small>
+
+                </div>
+
+            </article>
+
+        </c:forEach>
+
+    </div>
+
+</section>
+
 
         <div class="section-heading reveal-item">
 

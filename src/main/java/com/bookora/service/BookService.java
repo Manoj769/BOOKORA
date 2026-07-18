@@ -20,9 +20,11 @@ public class BookService {
         return bookRepository.findAll();
     }
 
-    public Optional<Book> getBookById(Long id) {
-        return bookRepository.findById(id);
-    }
+  public Optional<Book> getBookById(Long id) {
+
+    return bookRepository.findById(id);
+
+}
 
     public List<Book> searchBooks(String keyword, String genre) {
 

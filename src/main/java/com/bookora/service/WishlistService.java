@@ -54,8 +54,7 @@ public class WishlistService {
 
     public List<Book> getUserWishlist(Long userId) {
 
-        return wishlistRepository
-                .findBooksByUserId(userId);
+        return wishlistRepository.findBooksByUserId(userId);
     }
 
     public boolean removeBookFromWishlist(
@@ -66,11 +65,10 @@ public class WishlistService {
             return false;
         }
 
-        return wishlistRepository
-                .removeFromWishlist(
-                        userId,
-                        bookId
-                );
+        return wishlistRepository.removeFromWishlist(
+                userId,
+                bookId
+        );
     }
 
     public int getWishlistCount(Long userId) {
@@ -80,5 +78,40 @@ public class WishlistService {
         }
 
         return wishlistRepository.countByUserId(userId);
+    }
+
+    // -------- NEW METHOD --------
+
+    public boolean isInWishlist(
+            Long userId,
+            Long bookId) {
+
+        if (userId == null || bookId == null) {
+            return false;
+        }
+
+        return wishlistRepository.exists(
+                userId,
+                bookId
+        );
+    }
+
+    public boolean toggleWishlist(
+            Long userId,
+            Long bookId) {
+
+        if (isInWishlist(userId, bookId)) {
+
+            return wishlistRepository.removeFromWishlist(
+                    userId,
+                    bookId
+            );
+
+        }
+
+        return wishlistRepository.addToWishlist(
+                userId,
+                bookId
+        );
     }
 }

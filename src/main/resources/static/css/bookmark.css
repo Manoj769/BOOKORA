@@ -1,0 +1,77 @@
+.bookmark-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:35px;
+    flex-wrap:wrap;
+    gap:20px;
+}
+
+.bookmark-header h1{
+    margin:0;
+    font-size:34px;
+}
+
+.bookmark-header p{
+    margin-top:8px;
+    color:#cbd5e1;
+}
+
+.bookmark-home-btn{
+    padding:12px 22px;
+    border-radius:12px;
+    text-decoration:none;
+    background:linear-gradient(135deg,#6C63FF,#00C6FF);
+    color:#fff;
+    font-weight:600;
+    transition:.3s;
+}
+
+.bookmark-home-btn:hover{
+    transform:translateY(-3px);
+}
+
+.bookmark-card{
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:18px;
+    padding:20px;
+    margin-bottom:20px;
+    transition:.3s;
+}
+
+.bookmark-card:hover{
+    transform:translateY(-5px);
+}
+
+.bookmark-actions{
+    display:flex;
+    gap:15px;
+    margin-top:20px;
+    flex-wrap:wrap;
+}
+
+.bookmark-btn{
+    padding:10px 20px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    text-decoration:none;
+    background:#6C63FF;
+    color:#fff;
+    font-weight:600;
+    transition:.3s;
+}
+
+.bookmark-btn:hover{
+    background:#5448ff;
+}
+
+.remove-btn{
+    background:#ef4444;
+}
+
+.remove-btn:hover{
+    background:#dc2626;
+}

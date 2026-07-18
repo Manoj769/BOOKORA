@@ -1,8 +1,12 @@
 package com.bookora.controller;
 
 import com.bookora.model.Book;
+import com.bookora.model.User;
 import com.bookora.service.BookService;
-
+import com.bookora.service.BookmarkService;
+import com.bookora.service.ReviewService;
+import com.bookora.service.WishlistService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,166 +21,119 @@ import java.util.Optional;
 public class ReaderController {
 
     private final BookService bookService;
+    private final ReviewService reviewService;
+    private final BookmarkService bookmarkService;
+    private final WishlistService wishlistService;
 
-    public ReaderController(BookService bookService) {
+    public ReaderController(BookService bookService,
+                            ReviewService reviewService,
+                            BookmarkService bookmarkService,
+                            WishlistService wishlistService) {
+
         this.bookService = bookService;
+        this.reviewService = reviewService;
+        this.bookmarkService = bookmarkService;
+        this.wishlistService = wishlistService;
     }
 
     @GetMapping("/read/{id}")
-    public String readBook(
-            @PathVariable Long id,
-            Model model) {
+    public String readBook(@PathVariable Long id,
+                           Model model,
+                           HttpSession session) {
 
-        System.out.println();
-        System.out.println("======================================");
-        System.out.println("BOOKORA READER");
-        System.out.println("BOOK ID: " + id);
-        System.out.println("======================================");
-
-        Optional<Book> optionalBook =
-                bookService.getBookById(id);
+        Optional<Book> optionalBook = bookService.getBookById(id);
 
         if (optionalBook.isEmpty()) {
-
-            System.out.println("ERROR: BOOK NOT FOUND");
-
             return "redirect:/";
         }
 
         Book book = optionalBook.get();
-
         model.addAttribute("book", book);
 
         try {
 
             String textPath = book.getTextPath();
 
-            System.out.println(
-                    "TITLE: " + book.getTitle()
-            );
-
-            System.out.println(
-                    "DATABASE TEXT PATH: " + textPath
-            );
-
-            if (textPath == null
-                    || textPath.isBlank()) {
-
-                throw new IllegalStateException(
-                        "text_path is empty"
-                );
+            while (textPath.startsWith("/")) {
+                textPath = textPath.substring(1);
             }
-
-            String cleanPath = textPath.trim();
-
-            while (cleanPath.startsWith("/")) {
-
-                cleanPath =
-                        cleanPath.substring(1);
-            }
-
-            String resourcePath =
-                    "static/" + cleanPath;
-
-            System.out.println(
-                    "CLASSPATH RESOURCE: "
-                    + resourcePath
-            );
 
             ClassPathResource resource =
-                    new ClassPathResource(
-                            resourcePath
-                    );
+                    new ClassPathResource("static/" + textPath);
 
-            System.out.println(
-                    "RESOURCE EXISTS: "
-                    + resource.exists()
+            InputStream inputStream = resource.getInputStream();
+
+            String bookText = new String(
+                    inputStream.readAllBytes(),
+                    StandardCharsets.UTF_8
             );
 
-            if (!resource.exists()) {
+            inputStream.close();
 
-                throw new IllegalStateException(
-                        "Book resource does not exist: "
-                        + resourcePath
-                );
-            }
-
-            String bookText;
-
-            try (InputStream inputStream =
-                         resource.getInputStream()) {
-
-                bookText =
-                        new String(
-                                inputStream.readAllBytes(),
-                                StandardCharsets.UTF_8
-                        );
-            }
-
-            System.out.println(
-                    "TEXT LENGTH: "
-                    + bookText.length()
-            );
-
-            if (bookText.isBlank()) {
-
-                throw new IllegalStateException(
-                        "Book text file is empty"
-                );
-            }
+            model.addAttribute("bookText", bookText);
 
             model.addAttribute(
-                    "bookText",
-                    bookText
+                    "reviews",
+                    reviewService.getBookReviews(id)
             );
 
-            System.out.println(
-                    "BOOK OPENED SUCCESSFULLY"
+            model.addAttribute(
+                    "averageRating",
+                    reviewService.getAverageRating(id)
             );
 
-            System.out.println(
-                    "======================================"
+            model.addAttribute(
+                    "totalReviews",
+                    reviewService.getTotalReviews(id)
             );
 
-            return "reader";
+            User user = (User) session.getAttribute("loggedInUser");
 
-        } catch (Exception exception) {
+            if (user != null) {
 
-            System.err.println();
-            System.err.println(
-                    "BOOKORA READER ERROR"
-            );
+                model.addAttribute(
+                        "hasReviewed",
+                        reviewService.hasUserReviewed(
+                                user.getId(),
+                                id
+                        )
+                );
 
-            System.err.println(
-                    "BOOK ID: " + id
-            );
+                reviewService.getUserReview(
+                        user.getId(),
+                        id
+                ).ifPresent(review ->
+                        model.addAttribute(
+                                "myReview",
+                                review
+                        )
+                );
 
-            System.err.println(
-                    "BOOK TITLE: "
-                    + book.getTitle()
-            );
+                bookmarkService
+                        .getBookmark(user.getId(), id)
+                        .ifPresent(bookmark ->
+                                model.addAttribute(
+                                        "bookmark",
+                                        bookmark
+                                )
+                        );
 
-            System.err.println(
-                    "ERROR TYPE: "
-                    + exception
-                            .getClass()
-                            .getName()
-            );
+                model.addAttribute(
+                        "wishlistBooks",
+                        wishlistService.getUserWishlist(
+                                user.getId()
+                        )
+                );
+            }
 
-            System.err.println(
-                    "ERROR MESSAGE: "
-                    + exception.getMessage()
-            );
-
-            exception.printStackTrace();
+        } catch (Exception e) {
 
             model.addAttribute(
                     "readerError",
-                    "Unable to open this book: "
-                    + exception.getMessage()
+                    e.getMessage()
             );
-
-            return "reader";
         }
+
+        return "reader";
     }
 }

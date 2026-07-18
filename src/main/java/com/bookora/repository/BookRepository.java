@@ -45,22 +45,18 @@ book.setGutenbergId(resultSet.getLong("gutenberg_id"));
         return jdbcTemplate.query(sql, bookRowMapper);
     }
 
-    public Optional<Book> findById(Long id) {
+   public Optional<Book> findById(Long id) {
 
-        String sql = """
-                SELECT *
-                FROM books
-                WHERE id = ?
-                """;
+    String sql = "SELECT * FROM books WHERE id = ?";
 
-        List<Book> books = jdbcTemplate.query(
-                sql,
-                bookRowMapper,
-                id
-        );
+    List<Book> books = jdbcTemplate.query(
+            sql,
+            bookRowMapper,
+            id
+    );
 
-        return books.stream().findFirst();
-    }
+    return books.stream().findFirst();
+}
 
     public List<Book> searchBooks(String keyword) {
 
